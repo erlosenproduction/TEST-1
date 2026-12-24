@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — Local Shop</title>
+  <meta name="description" content="Demo privacy policy for Local Shop explaining local storage, account sync, and WhatsApp order routing." />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'self';"
+  />
+  <style>
+    :root {
+      --bg: #f7f7f5;
+      --surface: #ffffff;
+      --text: #16181d;
+      --muted: #4b5563;
+      --border: #d8dce3;
+      --accent: #111827;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 28px 16px 56px;
+    }
+    .wrap { max-width: 780px; margin: 0 auto; display: grid; gap: 20px; }
+    .nav-row { display: flex; gap: 16px; flex-wrap: wrap; }
+    .nav-row a { color: var(--accent); text-decoration: none; font-weight: 700; font-size: 0.95rem; }
+    .nav-row a:hover, .nav-row a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      display: grid;
+      gap: 14px;
+    }
+    h1 { font-size: 1.5rem; letter-spacing: -0.02em; }
+    h2 { font-size: 1.05rem; margin-top: 6px; }
+    p, li { color: var(--muted); font-size: 0.95rem; }
+    ul { padding-left: 20px; display: grid; gap: 6px; }
+    footer {
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    footer a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    footer a:hover, footer a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="nav-row" aria-label="Page navigation">
+      <a href="index.html">&larr; Storefront</a>
+      <a href="checkout.html">Checkout</a>
+      <a href="help.html">Help</a>
+      <a href="term.html">Terms</a>
+    </nav>
+
+    <main class="card">
+      <div>
+        <h1>Privacy Policy (Demo)</h1>
+        <p>Effective date: December 25, 2026 &middot; Local Shop, Cooch Behar, West Bengal, India</p>
+      </div>
+
+      <p>
+        This demo privacy policy describes how Local Shop handles data when you browse items, save wishlists or carts,
+        and send orders over WhatsApp. Replace this draft with your final legal notice before public launch.
+      </p>
+
+      <h2>1. Data Stored in Your Browser</h2>
+      <ul>
+        <li>Guest wishlist and cart items (<code>localshop_guest_wishlist_v1</code>, <code>localshop_guest_cart_v1</code>).</li>
+        <li>Checkout handoff draft (<code>localshop_checkout_draft_v1</code>) and last order reference (<code>localshop_last_order_v1</code>).</li>
+        <li>Storage notice acknowledgment (<code>localshop_storage_notice_v1</code>).</li>
+      </ul>
+
+      <h2>2. Account &amp; Cloud Sync</h2>
+      <p>
+        If you sign in or register, authentication, profile details, wishlists, and cart items may sync to your configured
+        Supabase project. No third-party advertising cookies or tracking pixels are loaded by this storefront.
+      </p>
+
+      <h2>3. WhatsApp Order Routing</h2>
+      <p>
+        When you submit <code>checkout.html</code>, your formatted order message opens in WhatsApp addressed to
+        <code>917846824474</code> (or the configured shop number). Message delivery is governed by WhatsApp&rsquo;s own terms
+        and privacy policy.
+      </p>
+
+      <h2>4. Contact &amp; Deletion Requests</h2>
+      <p>
+        For privacy questions or local data removal help, visit the <a href="help.html">Help page</a> or contact
+        <a href="mailto:hello@localshop.example">hello@localshop.example</a>.
+      </p>
+    </main>
+
+    <footer>
+      <span>&copy; 2026 Local Shop</span>
+      <div class="nav-row">
+        <a href="index.html">Home</a>
+        <a href="help.html">Help</a>
+        <a href="term.html">Terms</a>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

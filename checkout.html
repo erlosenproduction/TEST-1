@@ -1,0 +1,2560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Local Shop — Storefront</title>
+  <meta name="description" content="Browse Local Shop essentials, save wishlists and carts, and proceed to WhatsApp checkout." />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+
+  <!-- Open Graph / Social -->
+  <meta property="og:title" content="Local Shop — Storefront" />
+  <meta property="og:description" content="Freshly stocked items, transparent pricing, wishlist sync, and WhatsApp ordering." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://images.unsplash.com/photo-1604719312566-8912e9227c6a?auto=format&fit=crop&w=1600&q=80" />
+
+  <!-- Inline SVG Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111827'/%3E%3Cpath fill='%23fff' d='M9 10h14l-1.5 11h-11L9 10zm3 14a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm8 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z'/%3E%3C/svg%3E" />
+
+  <!-- Content Security Policy (adjust if moving to external stylesheets/scripts) -->
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; img-src 'self' data: https://images.unsplash.com; media-src 'self' https://assets.mixkit.co; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; connect-src 'self' https://adolkvonfphgrozbzakw.supabase.co https://cdn.jsdelivr.net; frame-src https://www.google.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://wa.me;"
+  />
+
+  <style>
+    :root {
+      --bg: #f7f7f5;
+      --surface: #ffffff;
+      --text: #16181d;
+      --muted: #4b5563;
+      --border: #d8dce3;
+      --accent: #111827;
+      --ok-bg: #e8f7ee;
+      --ok-text: #0f5132;
+      --low-bg: #fef6e4;
+      --low-text: #854d0e;
+      --out-bg: #fdecec;
+      --out-text: #991b1b;
+      --heart: #be123c;
+      --wa: #16a34a;
+      --wa-dark: #15803d;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--accent);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 8px;
+      z-index: 100;
+      font-weight: 700;
+    }
+
+    .skip-link:focus {
+      left: 16px;
+      top: 16px;
+    }
+
+    /* Top Account Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 45;
+      background: rgba(24, 24, 27, 0.94);
+      backdrop-filter: blur(10px);
+      color: #fff;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .topbar-inner {
+      width: min(1240px, 100% - 32px);
+      margin: 0 auto;
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+    }
+
+    .brand-link {
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.98rem;
+      letter-spacing: -0.01em;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-pill-btn {
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nav-pill-btn:hover,
+    .nav-pill-btn:focus-visible {
+      background: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 255, 255, 0.45);
+      outline: 2px solid #fff;
+      outline-offset: 2px;
+    }
+
+    .nav-pill-btn.primary {
+      background: #fff;
+      color: var(--accent);
+      border-color: #fff;
+    }
+
+    .nav-pill-btn.primary:hover,
+    .nav-pill-btn.primary:focus-visible {
+      background: #e4e4e7;
+    }
+
+    .user-chip {
+      font-size: 0.84rem;
+      color: #e4e4e7;
+      padding: 4px 8px;
+    }
+
+    /* 1. Full-width Hero Banner */
+    .hero {
+      position: relative;
+      width: 100%;
+      height: 64vh;
+      min-height: 380px;
+      max-height: 720px;
+      overflow: hidden;
+      background: #0f172a;
+    }
+
+    .hero video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0.38),
+        rgba(0, 0, 0, 0.62)
+      );
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      color: #fff;
+    }
+
+    .hero-slogan {
+      font-size: clamp(1.8rem, 4.2vw, 3.5rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      max-width: 18ch;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .hero-sub {
+      margin-top: 12px;
+      font-size: clamp(0.95rem, 1.5vw, 1.15rem);
+      color: rgba(255, 255, 255, 0.92);
+      max-width: 48ch;
+    }
+
+    /* 2. Items Section */
+    .container {
+      width: min(1240px, 100% - 32px);
+      margin: 0 auto;
+    }
+
+    .items-section {
+      padding: 44px 0 56px;
+    }
+
+    .items-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .section-title {
+      font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+      font-weight: 700;
+    }
+
+    .search-box {
+      position: relative;
+      width: min(360px, 100%);
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 11px 40px 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      font-size: 0.95rem;
+      color: var(--text);
+      outline: none;
+    }
+
+    .search-box input:focus-visible {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.12);
+    }
+
+    .clear-btn {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 1rem;
+      cursor: pointer;
+      padding: 4px 6px;
+      display: none;
+    }
+
+    .clear-btn.visible {
+      display: block;
+    }
+
+    /* Pre-built search terms */
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 26px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .chip:hover,
+    .chip:focus-visible {
+      border-color: var(--accent);
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .chip.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    /* Item Cards Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      position: relative;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: #b6becb;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+    }
+
+    .card:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .card-img-wrap {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      background: #eef0f3;
+      overflow: hidden;
+    }
+
+    .card-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .wish-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid rgba(15, 23, 42, 0.16);
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--text);
+      font-size: 1rem;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+
+    .wish-btn:hover,
+    .wish-btn:focus-visible {
+      transform: scale(1.06);
+      background: #fff;
+      outline: 2px solid var(--accent);
+    }
+
+    .wish-btn.active {
+      color: var(--heart);
+      border-color: rgba(190, 18, 60, 0.4);
+      background: #fff1f2;
+    }
+
+    .card-body {
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .badge::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .badge.in-stock {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+    }
+
+    .badge.low-stock {
+      background: var(--low-bg);
+      color: var(--low-text);
+    }
+
+    .badge.out-of-stock {
+      background: var(--out-bg);
+      color: var(--out-text);
+    }
+
+    .card-meta {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .price {
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .qty {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 48px 16px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--muted);
+    }
+
+    /* Wishlist Section */
+    .wishlist-section {
+      padding: 44px 0 12px;
+    }
+
+    .wishlist-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .wish-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .wish-card img {
+      width: 68px;
+      height: 68px;
+      border-radius: 10px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: #e5e7eb;
+    }
+
+    .wish-card-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .wish-card-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .wish-card-meta {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .wish-card-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mini-btn {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mini-btn.dark {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .mini-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: min(460px, 100%);
+      background: var(--surface);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      position: relative;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 2;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(17, 24, 39, 0.85);
+      color: #fff;
+      font-size: 1rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .modal-img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      display: block;
+      background: #eef0f3;
+    }
+
+    .modal-body {
+      padding: 18px 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-right: 32px;
+    }
+
+    .modal-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .modal-sub {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .modal-price-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .selector-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .selector-label {
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .qty-control {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .qty-btn {
+      width: 40px;
+      height: 38px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 1.15rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .qty-btn:hover:not(:disabled) {
+      background: #e5e7eb;
+    }
+
+    .qty-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .qty-value {
+      min-width: 44px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .modal-actions-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+    }
+
+    .wish-modal-btn {
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.94rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .wish-modal-btn.active {
+      color: var(--heart);
+      border-color: rgba(190, 18, 60, 0.4);
+      background: #fff1f2;
+    }
+
+    .add-cart-btn {
+      width: 100%;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .add-cart-btn:hover:not(:disabled) {
+      background: #1f2937;
+    }
+
+    .add-cart-btn:disabled {
+      background: #6b7280;
+      cursor: not-allowed;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.94rem;
+      color: var(--text);
+      background: #fff;
+    }
+
+    .form-group input:focus-visible,
+    .form-group textarea:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .form-error {
+      font-size: 0.85rem;
+      color: var(--out-text);
+      font-weight: 600;
+      min-height: 18px;
+    }
+
+    .modal-switch-row {
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* Cart Section */
+    .cart-section {
+      padding: 44px 0 56px;
+      background: #eef1f5;
+      border-top: 1px solid var(--border);
+    }
+
+    .cart-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .cart-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cart-header h2 {
+      font-size: 1.45rem;
+      font-weight: 700;
+    }
+
+    .cart-summary-pill {
+      background: var(--accent);
+      color: #fff;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .cart-empty {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+    }
+
+    .cart-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .cart-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fafafa;
+    }
+
+    .cart-item-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .cart-item-img {
+      width: 58px;
+      height: 58px;
+      border-radius: 10px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: #e5e7eb;
+    }
+
+    .cart-item-name {
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .cart-item-meta {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .cart-item-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .cart-subtotal {
+      font-weight: 700;
+      min-width: 72px;
+      text-align: right;
+    }
+
+    .remove-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--out-text);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .remove-btn:hover {
+      background: var(--out-bg);
+      border-color: #f3c2be;
+    }
+
+    .cart-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .wa-target-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: min(320px, 100%);
+    }
+
+    .wa-target-box label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .wa-target-box input {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.94rem;
+      color: var(--text);
+      background: #fff;
+    }
+
+    .cart-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .clear-cart-btn {
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .proceed-checkout-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px 22px;
+      border: none;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.98rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .proceed-checkout-btn:hover {
+      background: #1f2937;
+    }
+
+    .proceed-checkout-btn[aria-disabled="true"] {
+      opacity: 0.5;
+      pointer-events: none;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 70px;
+      right: 20px;
+      z-index: 95;
+      background: var(--accent);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.28);
+      opacity: 0;
+      transform: translateY(-8px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Bottom-center Go to Cart Button */
+    .go-cart-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translate(-50%, 140%);
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.22s ease, opacity 0.22s ease;
+    }
+
+    .go-cart-bar.visible {
+      transform: translate(-50%, 0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .go-cart-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 24px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.96rem;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.32);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      white-space: nowrap;
+    }
+
+    .cart-count-badge {
+      background: #fff;
+      color: var(--accent);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    /* 3. Editorial Dark Footer */
+    footer {
+      background: #18181b;
+      color: #e4e4e7;
+      padding: 64px 0 112px;
+    }
+
+    .footer-top {
+      display: grid;
+      grid-template-columns: 0.9fr 1fr 1.25fr 1.35fr;
+      gap: 40px;
+      align-items: start;
+    }
+
+    .footer-col-title {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #a1a1aa;
+      margin-bottom: 16px;
+    }
+
+    .footer-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .footer-links a {
+      color: #f4f4f5;
+      text-decoration: none;
+      font-size: 0.92rem;
+    }
+
+    .footer-links a:hover,
+    .footer-links a:focus-visible {
+      color: #ffffff;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .footer-regions {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: #a1a1aa;
+    }
+
+    .contacts-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 0.92rem;
+      color: #d4d4d8;
+    }
+
+    .contacts-box a {
+      color: #f4f4f5;
+      text-decoration: none;
+    }
+
+    .contacts-box a:hover,
+    .contacts-box a:focus-visible {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .footer-all-contacts {
+      margin-top: 6px;
+      display: inline-block;
+      color: #ffffff;
+      font-size: 0.88rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+      padding-bottom: 2px;
+      width: fit-content;
+    }
+
+    .map-box {
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      min-height: 220px;
+      background: #27272a;
+    }
+
+    .map-box iframe {
+      width: 100%;
+      height: 100%;
+      min-height: 220px;
+      border: 0;
+      display: block;
+    }
+
+    .footer-bottom {
+      margin-top: 44px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.84rem;
+      color: #a1a1aa;
+    }
+
+    .footer-legal-links {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .footer-legal-links a {
+      color: #e4e4e7;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .footer-legal-links a:hover,
+    .footer-legal-links a:focus-visible {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* Bottom-right WhatsApp Inquiry Button */
+    .wa-fab {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 50;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--wa);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-decoration: none;
+      padding: 12px 18px;
+      border-radius: 999px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.25);
+    }
+
+    .wa-fab:hover,
+    .wa-fab:focus-visible {
+      background: var(--wa-dark);
+      outline: 2px solid #fff;
+      outline-offset: 2px;
+    }
+
+    .wa-fab svg {
+      width: 22px;
+      height: 22px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+
+    .notice-bar {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: 76px;
+      z-index: 70;
+      max-width: 780px;
+      margin: 0 auto;
+      background: var(--accent);
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 14px;
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.35);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.88rem;
+    }
+
+    .notice-bar.show {
+      display: flex;
+    }
+
+    .notice-btn {
+      border: 0;
+      background: #fff;
+      color: var(--accent);
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    @media (max-width: 1024px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .wishlist-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .footer-top { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+    }
+
+    @media (max-width: 720px) {
+      .hero { height: 50vh; min-height: 290px; }
+      .items-section { padding: 28px 0 36px; }
+      .items-top { flex-direction: column; align-items: stretch; }
+      .search-box { width: 100%; }
+      .chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
+      .chips::-webkit-scrollbar { display: none; }
+      .chip { flex: 0 0 auto; }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .wishlist-grid { grid-template-columns: 1fr; }
+      .card { border-radius: 10px; }
+      .wish-btn { width: 30px; height: 30px; top: 8px; right: 8px; font-size: 0.9rem; }
+      .card-body { padding: 10px; gap: 6px; }
+      .card-top { flex-direction: column; align-items: flex-start; gap: 4px; }
+      .card-title { font-size: 0.85rem; line-height: 1.25; }
+      .badge { font-size: 0.65rem; padding: 2px 6px; gap: 4px; }
+      .card-meta { flex-direction: column; align-items: flex-start; gap: 2px; padding-top: 6px; }
+      .price { font-size: 0.9rem; }
+      .qty { font-size: 0.75rem; }
+      .modal-actions-row { grid-template-columns: 1fr; }
+      .cart-panel { padding: 16px; }
+      .cart-item { flex-direction: column; align-items: stretch; }
+      .cart-item-right { justify-content: space-between; }
+      .footer-top { grid-template-columns: 1fr; gap: 28px; }
+      footer { padding: 48px 0 132px; }
+      .go-cart-bar { bottom: 74px; }
+      .go-cart-btn { padding: 11px 18px; font-size: 0.9rem; }
+      .wa-fab { right: 14px; bottom: 14px; padding: 10px 14px; font-size: 0.86rem; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to shop items</a>
+
+  <!-- Top Account Bar -->
+  <nav class="topbar" aria-label="Account and Wishlist Bar">
+    <div class="topbar-inner">
+      <a class="brand-link" href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">Local Shop</a>
+      <div class="topbar-actions">
+        <a class="nav-pill-btn" href="#wishlist-section">
+          <span>Wishlist</span>
+          <span id="topbarWishCount">0</span>
+        </a>
+        <a class="nav-pill-btn" href="help.html">Help</a>
+        <span id="authUserLabel" class="user-chip" hidden></span>
+        <button id="openLoginBtn" class="nav-pill-btn primary" type="button">Login</button>
+        <button id="openRegisterBtn" class="nav-pill-btn" type="button">Register</button>
+        <button id="logoutBtn" class="nav-pill-btn" type="button" hidden>Sign Out</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 1. Full-width Hero Banner -->
+  <header class="hero">
+    <video autoplay muted loop playsinline poster="https://images.unsplash.com/photo-1604719312566-8912e9227c6a?auto=format&fit=crop&w=1600&q=80">
+      <source src="https://assets.mixkit.co/videos/preview/mixkit-inside-a-grocery-store-42861-large.mp4" type="video/mp4" />
+    </video>
+    <div class="hero-content">
+      <h1 class="hero-slogan">Quality Essentials, Ready Today</h1>
+      <p class="hero-sub">Freshly stocked items, transparent pricing, and instant WhatsApp support.</p>
+    </div>
+  </header>
+
+  <!-- 2. Items Section -->
+  <main id="main-content" class="items-section">
+    <div class="container">
+      <div class="items-top">
+        <h2 class="section-title">Shop Items</h2>
+        <div class="search-box">
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="Search items..."
+            aria-label="Search items"
+          />
+          <button id="clearBtn" class="clear-btn" type="button" aria-label="Clear search">&times;</button>
+        </div>
+      </div>
+
+      <div id="chips" class="chips" role="group" aria-label="Quick search terms"></div>
+      <div id="itemsGrid" class="grid"></div>
+
+      <!-- Wishlist Section -->
+      <section id="wishlist-section" class="wishlist-section" aria-label="Wishlist Section">
+        <div class="items-top">
+          <h2 class="section-title">Your Wishlist</h2>
+          <span id="wishlistSummary" class="qty">0 saved items</span>
+        </div>
+        <div id="wishlistGrid" class="wishlist-grid"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Cart Section -->
+  <section id="cart-section" class="cart-section" aria-label="Cart Section">
+    <div class="container">
+      <div class="cart-panel">
+        <div class="cart-header">
+          <div>
+            <h2>Your Cart</h2>
+            <p class="cart-item-meta">Adjust quantities, then proceed to checkout to review and confirm your order.</p>
+          </div>
+          <span id="cartSummaryPill" class="cart-summary-pill">0 items &middot; &#8377;0</span>
+        </div>
+
+        <div id="cartItemsList" class="cart-list"></div>
+
+        <div class="cart-footer">
+          <div class="wa-target-box">
+            <label for="waTargetNumber">Shop WhatsApp Number (with country code)</label>
+            <input
+              id="waTargetNumber"
+              type="tel"
+              value="917846824474"
+              placeholder="917846824474"
+            />
+          </div>
+
+          <div class="cart-actions">
+            <button id="clearCartBtn" class="clear-cart-btn" type="button">Clear Cart</button>
+            <a id="proceedCheckoutBtn" class="proceed-checkout-btn" href="checkout.html" aria-disabled="true">
+              <span>Proceed to Checkout</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Editorial Dark Footer -->
+  <footer id="footer-contact">
+    <div class="container">
+      <div class="footer-top">
+        <div>
+          <div class="footer-col-title">Company</div>
+          <ul class="footer-links">
+            <li><a href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">About us</a></li>
+            <li><a href="#itemsGrid">Shop items</a></li>
+            <li><a href="#wishlist-section">Wishlist</a></li>
+            <li><a href="#cart-section">Cart &amp; checkout</a></li>
+            <li><a href="help.html">Help &amp; FAQ</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="footer-col-title">Products</div>
+          <ul class="footer-links">
+            <li><a href="#itemsGrid" data-quick-term="Organic">Organic</a></li>
+            <li><a href="#itemsGrid" data-quick-term="Beverages">Beverages</a></li>
+            <li><a href="#itemsGrid" data-quick-term="Snacks">Snacks</a></li>
+            <li><a href="#itemsGrid" data-quick-term="Home Care">Home Care</a></li>
+            <li><a href="#itemsGrid" data-quick-term="Dairy">Dairy</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="footer-regions">
+            <span>LOCAL STORE</span>
+            <span>DELIVERY</span>
+            <span>PICKUP</span>
+          </div>
+          <div class="contacts-box">
+            <p>Main Market Road, Cooch Behar,<br />West Bengal 736101</p>
+            <p><a href="tel:+917846824474">+91 78468 24474</a></p>
+            <p><a href="mailto:hello@localshop.example">hello@localshop.example</a></p>
+            <a class="footer-all-contacts" href="help.html">Hours: Mon&ndash;Sun, 8 AM &ndash; 9 PM</a>
+          </div>
+        </div>
+
+        <div class="map-box">
+          <iframe
+            title="Shop Location Map"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            src="https://www.google.com/maps?q=Cooch+Behar,+West+Bengal&output=embed">
+          </iframe>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Local Shop. All Rights Reserved</span>
+        <div class="footer-legal-links">
+          <a href="privacy.html">Privacy Policy</a>
+          <a href="terms.html">Terms</a>
+          <a href="help.html">Help</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Separate Login Modal -->
+  <div id="loginModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <div class="modal-card">
+      <button id="loginClose" class="modal-close" type="button" aria-label="Close login modal">&times;</button>
+      <form id="loginForm" class="modal-body" novalidate>
+        <div>
+          <h3 id="loginTitle" class="modal-title">Login</h3>
+          <p class="modal-sub">Sign in with your email and password.</p>
+        </div>
+
+        <div class="form-group">
+          <label for="loginEmail">Email *</label>
+          <input id="loginEmail" type="email" autocomplete="email" placeholder="you@example.com" required />
+        </div>
+
+        <div class="form-group">
+          <label for="loginPassword">Password *</label>
+          <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter password" required />
+        </div>
+
+        <p id="loginError" class="form-error" role="alert"></p>
+
+        <button type="submit" class="add-cart-btn">Sign In</button>
+
+        <div class="modal-switch-row">
+          <span class="modal-sub">Need an account?</span>
+          <button id="switchToRegisterBtn" type="button" class="mini-btn">Register</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Separate Register Modal -->
+  <div id="registerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="registerTitle">
+    <div class="modal-card">
+      <button id="registerClose" class="modal-close" type="button" aria-label="Close register modal">&times;</button>
+      <form id="registerForm" class="modal-body" novalidate>
+        <div>
+          <h3 id="registerTitle" class="modal-title">Register</h3>
+          <p class="modal-sub">Create your account to sync wishlist, cart, and checkout details.</p>
+        </div>
+
+        <div class="form-group">
+          <label for="regName">Full Name *</label>
+          <input id="regName" type="text" autocomplete="name" maxlength="100" placeholder="Your name" required />
+        </div>
+
+        <div class="form-group">
+          <label for="regEmail">Email *</label>
+          <input id="regEmail" type="email" autocomplete="email" placeholder="you@example.com" required />
+        </div>
+
+        <div class="form-group">
+          <label for="regPhone">Phone Number</label>
+          <input id="regPhone" type="tel" autocomplete="tel" maxlength="20" placeholder="e.g. 9876543210" />
+        </div>
+
+        <div class="form-group">
+          <label for="regAddress">Delivery Address</label>
+          <textarea id="regAddress" rows="2" autocomplete="street-address" maxlength="300" placeholder="House/flat, street, city"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="regPassword">Password (min 6 chars) *</label>
+          <input id="regPassword" type="password" autocomplete="new-password" placeholder="Create password" required />
+        </div>
+
+        <p id="registerError" class="form-error" role="alert"></p>
+
+        <button type="submit" class="add-cart-btn">Create Account</button>
+
+        <div class="modal-switch-row">
+          <span class="modal-sub">Already have an account?</span>
+          <button id="switchToLoginBtn" type="button" class="mini-btn">Login</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Item Detail Modal -->
+  <div id="itemModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <button id="modalClose" class="modal-close" type="button" aria-label="Close item card">&times;</button>
+      <img id="modalImg" class="modal-img" src="" alt="" width="460" height="288" />
+      <div class="modal-body">
+        <div class="modal-head">
+          <div>
+            <h3 id="modalTitle" class="modal-title"></h3>
+            <p id="modalCategory" class="modal-sub"></p>
+          </div>
+          <span id="modalBadge" class="badge"></span>
+        </div>
+
+        <div class="modal-price-row">
+          <span id="modalPrice" class="price"></span>
+          <span id="modalStock" class="qty"></span>
+        </div>
+
+        <div class="selector-row">
+          <span class="selector-label">Select Quantity</span>
+          <div class="qty-control">
+            <button id="qtyMinus" class="qty-btn" type="button" aria-label="Decrease quantity">&minus;</button>
+            <span id="qtyValue" class="qty-value">1</span>
+            <button id="qtyPlus" class="qty-btn" type="button" aria-label="Increase quantity">+</button>
+          </div>
+        </div>
+
+        <div class="modal-actions-row">
+          <button id="addToCartBtn" class="add-cart-btn" type="button">Add to Cart</button>
+          <button id="modalWishBtn" class="wish-modal-btn" type="button">&#9825; Wishlist</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div id="storageNotice" class="notice-bar" role="region" aria-label="Storage notice">
+    <span>Local Shop uses browser storage for carts, wishlists, and checkout drafts. No tracking cookies are loaded.</span>
+    <button id="acceptNoticeBtn" class="notice-btn" type="button">OK</button>
+  </div>
+
+  <!-- Bottom-center Go to Cart Button -->
+  <div id="goCartBar" class="go-cart-bar">
+    <a href="#cart-section" class="go-cart-btn">
+      <span>Go to Cart</span>
+      <span id="cartCountBadge" class="cart-count-badge">0</span>
+    </a>
+  </div>
+
+  <!-- Bottom-right WhatsApp Inquiry Button -->
+  <a
+    id="waInquiryBtn"
+    class="wa-fab"
+    href="https://wa.me/917846824474?text=Hello%2C%20I%20would%20like%20to%20inquire%20about%20your%20items."
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="WhatsApp Inquiry"
+  >
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M16 2C8.268 2 2 8.268 2 16c0 2.75.797 5.316 2.174 7.48L2.5 30l6.715-1.64A13.93 13.93 0 0 0 16 30c7.732 0 14-6.268 14-14S23.732 2 16 2zm7.28 19.86c-.305.86-1.77 1.645-2.44 1.745-.63.095-1.43.135-2.31-.145-.53-.17-1.215-.4-2.09-.78-3.675-1.59-6.075-5.295-6.26-5.54-.185-.245-1.495-1.99-1.495-3.795s.945-2.69 1.28-3.055c.335-.365.73-.455.975-.455.245 0 .49.005.705.015.225.01.53-.085.83.635.305.72 1.04 2.54 1.13 2.725.09.185.15.4.03.645-.12.245-.18.4-.36.615-.18.215-.38.48-.54.645-.18.185-.37.385-.16.755.21.37.94 1.55 2.02 2.51 1.39 1.24 2.56 1.625 2.93 1.805.37.18.585.15.8-.09.215-.24.92-1.075 1.165-1.445.245-.37.49-.31.825-.185.335.125 2.13 1.005 2.495 1.185.365.18.61.27.7.42.09.15.09.865-.215 1.725z"/>
+    </svg>
+    <span>Inquiry</span>
+  </a>
+
+  <script type="module">
+    import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+    const SUPABASE_URL = "https://adolkvonfphgrozbzakw.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_z-uG8tuB-7HOCr8XUxVP8Q_4THqE2IX";
+    const DEFAULT_WHATSAPP_NUMBER = "917846824474";
+
+    const GUEST_KEYS = {
+      wishlist: "localshop_guest_wishlist_v1",
+      cart: "localshop_guest_cart_v1",
+      checkoutDraft: "localshop_checkout_draft_v1",
+      notice: "localshop_storage_notice_v1"
+    };
+
+    if (
+      window.location.protocol === "http:" &&
+      window.location.hostname !== "localhost" &&
+      window.location.hostname !== "127.0.0.1"
+    ) {
+      window.location.replace(window.location.href.replace(/^http:/i, "https:"));
+    }
+
+    const isSupabaseConfigured =
+      SUPABASE_URL.startsWith("https://") &&
+      SUPABASE_PUBLISHABLE_KEY.startsWith("sb_publishable_");
+
+    const supabase = isSupabaseConfigured
+      ? createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+      : null;
+
+    const PRESET_TERMS = ["All", "Wishlist", "Organic", "Beverages", "Snacks", "Home Care", "Dairy"];
+    const ALLOWED_STATUS = new Set(["in-stock", "low-stock", "out-of-stock"]);
+
+    const FALLBACK_ITEMS = [
+      { id: 1, name: "Organic Arabica Coffee", category: "Organic Beverages", priceNum: 450, price: "₹450", qty: 18, status: "in-stock", statusLabel: "Available", image: "https://images.unsplash.com/photo-1559056199-641a0ac8b55e?auto=format&fit=crop&w=800&q=80" },
+      { id: 2, name: "Artisan Honey Jar", category: "Organic Snacks", priceNum: 320, price: "₹320", qty: 4, status: "low-stock", statusLabel: "Low Stock", image: "https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=800&q=80" },
+      { id: 3, name: "Cold-Pressed Olive Oil", category: "Organic Dairy", priceNum: 790, price: "₹790", qty: 12, status: "in-stock", statusLabel: "Available", image: "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=800&q=80" },
+      { id: 4, name: "Matcha Tin 100g", category: "Beverages", priceNum: 640, price: "₹640", qty: 0, status: "out-of-stock", statusLabel: "Out of Stock", image: "https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&w=800&q=80" },
+      { id: 5, name: "Roasted Nut Mix", category: "Snacks", priceNum: 260, price: "₹260", qty: 25, status: "in-stock", statusLabel: "Available", image: "https://images.unsplash.com/photo-1599599810769-bcde5a160d32?auto=format&fit=crop&w=800&q=80" },
+      { id: 6, name: "Plant Dish Soap", category: "Home Care", priceNum: 190, price: "₹190", qty: 9, status: "in-stock", statusLabel: "Available", image: "https://images.unsplash.com/photo-1583947215259-38e31be8751f?auto=format&fit=crop&w=800&q=80" },
+      { id: 7, name: "Farm Butter Block", category: "Dairy", priceNum: 150, price: "₹150", qty: 3, status: "low-stock", statusLabel: "Low Stock", image: "https://images.unsplash.com/photo-1589985270826-4b7bb135bc9d?auto=format&fit=crop&w=800&q=80" },
+      { id: 8, name: "Herbal Tea Box", category: "Organic Beverages", priceNum: 210, price: "₹210", qty: 15, status: "in-stock", statusLabel: "Available", image: "https://images.unsplash.com/photo-1597318181409-cf64d0b5d8a2?auto=format&fit=crop&w=800&q=80" }
+    ];
+
+    const chipsEl = document.getElementById("chips");
+    const gridEl = document.getElementById("itemsGrid");
+    const wishlistGridEl = document.getElementById("wishlistGrid");
+    const wishlistSummaryEl = document.getElementById("wishlistSummary");
+    const topbarWishCountEl = document.getElementById("topbarWishCount");
+    const searchInput = document.getElementById("searchInput");
+    const clearBtn = document.getElementById("clearBtn");
+    const waBtn = document.getElementById("waInquiryBtn");
+    const toastEl = document.getElementById("toast");
+    const storageNotice = document.getElementById("storageNotice");
+    const acceptNoticeBtn = document.getElementById("acceptNoticeBtn");
+
+    const authUserLabel = document.getElementById("authUserLabel");
+    const openLoginBtn = document.getElementById("openLoginBtn");
+    const openRegisterBtn = document.getElementById("openRegisterBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const switchToRegisterBtn = document.getElementById("switchToRegisterBtn");
+    const switchToLoginBtn = document.getElementById("switchToLoginBtn");
+
+    const loginModal = document.getElementById("loginModal");
+    const registerModal = document.getElementById("registerModal");
+    const loginClose = document.getElementById("loginClose");
+    const registerClose = document.getElementById("registerClose");
+
+    const loginForm = document.getElementById("loginForm");
+    const registerForm = document.getElementById("registerForm");
+    const loginEmail = document.getElementById("loginEmail");
+    const loginPassword = document.getElementById("loginPassword");
+    const loginError = document.getElementById("loginError");
+    const regName = document.getElementById("regName");
+    const regEmail = document.getElementById("regEmail");
+    const regPhone = document.getElementById("regPhone");
+    const regAddress = document.getElementById("regAddress");
+    const regPassword = document.getElementById("regPassword");
+    const registerError = document.getElementById("registerError");
+
+    const itemModal = document.getElementById("itemModal");
+    const modalClose = document.getElementById("modalClose");
+    const modalImg = document.getElementById("modalImg");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalCategory = document.getElementById("modalCategory");
+    const modalBadge = document.getElementById("modalBadge");
+    const modalPrice = document.getElementById("modalPrice");
+    const modalStock = document.getElementById("modalStock");
+    const qtyMinus = document.getElementById("qtyMinus");
+    const qtyPlus = document.getElementById("qtyPlus");
+    const qtyValue = document.getElementById("qtyValue");
+    const addToCartBtn = document.getElementById("addToCartBtn");
+    const modalWishBtn = document.getElementById("modalWishBtn");
+
+    const goCartBar = document.getElementById("goCartBar");
+    const cartCountBadge = document.getElementById("cartCountBadge");
+    const cartSummaryPill = document.getElementById("cartSummaryPill");
+    const cartItemsList = document.getElementById("cartItemsList");
+    const waTargetNumber = document.getElementById("waTargetNumber");
+    const clearCartBtn = document.getElementById("clearCartBtn");
+    const proceedCheckoutBtn = document.getElementById("proceedCheckoutBtn");
+
+    let items = [...FALLBACK_ITEMS];
+    let currentUser = null;
+    let currentProfile = null;
+    let wishlistIds = new Set();
+    const cart = new Map();
+    let activeTerm = "All";
+    let selectedItem = null;
+    let selectedQty = 1;
+    let toastTimer = null;
+
+    function sanitizeText(value, maxLen) {
+      return String(value ?? "").replace(/[\u0000-\u001F\u007F]/g, "").trim().slice(0, maxLen);
+    }
+
+    function sanitizeImageUrl(url, fallback) {
+      try {
+        const parsed = new URL(String(url ?? ""));
+        return parsed.protocol === "https:" ? parsed.href : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function normalizeWaNumber(raw) {
+      const digits = String(raw ?? "").replace(/\D/g, "").slice(0, 15);
+      if (!digits) return DEFAULT_WHATSAPP_NUMBER;
+      if (digits.length === 10) return `91${digits}`;
+      return digits;
+    }
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+    }
+
+    function readJSON(key, fallback) {
+      try {
+        const raw = window.localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function writeJSON(key, value) {
+      try {
+        window.localStorage.setItem(key, JSON.stringify(value));
+      } catch {
+        // Ignore storage errors
+      }
+    }
+
+    function removeKey(key) {
+      try {
+        window.localStorage.removeItem(key);
+      } catch {
+        // Ignore storage errors
+      }
+    }
+
+    if (!readJSON(GUEST_KEYS.notice, null)) {
+      storageNotice.classList.add("show");
+    }
+    acceptNoticeBtn.addEventListener("click", () => {
+      writeJSON(GUEST_KEYS.notice, { accepted: true });
+      storageNotice.classList.remove("show");
+    });
+
+    function saveGuestCart() {
+      const entries = Array.from(cart.entries()).map(([itemId, { qty }]) => [itemId, qty]);
+      writeJSON(GUEST_KEYS.cart, entries);
+    }
+
+    function loadGuestCartIntoMap() {
+      const entries = readJSON(GUEST_KEYS.cart, []);
+      if (!Array.isArray(entries)) return;
+      entries.forEach(([itemId, qty]) => {
+        const item = items.find((i) => i.id === Number(itemId));
+        if (item && item.qty > 0 && Number(qty) > 0) {
+          cart.set(item.id, { item, qty: Math.min(item.qty, Number(qty)) });
+        }
+      });
+    }
+
+    function getGuestWishlist() {
+      const arr = readJSON(GUEST_KEYS.wishlist, []);
+      return new Set((Array.isArray(arr) ? arr : []).map(Number).filter(Boolean));
+    }
+
+    function saveGuestWishlist(set) {
+      writeJSON(GUEST_KEYS.wishlist, Array.from(set));
+    }
+
+    function normalizeItem(row) {
+      const priceNum = Math.max(0, Number(row.price_num ?? row.priceNum ?? 0) || 0);
+      const statusRaw = String(row.status || "in-stock");
+      const status = ALLOWED_STATUS.has(statusRaw) ? statusRaw : "in-stock";
+      const fallbackImg = FALLBACK_ITEMS[0].image;
+      return {
+        id: Number(row.id) || 0,
+        name: sanitizeText(row.name, 120) || "Item",
+        category: sanitizeText(row.category, 80) || "General",
+        priceNum,
+        price: `₹${priceNum}`,
+        qty: Math.max(0, Number(row.qty ?? 0) || 0),
+        status,
+        statusLabel: sanitizeText(row.status_label || row.statusLabel || "Available", 40),
+        image: sanitizeImageUrl(row.image_url || row.image, fallbackImg)
+      };
+    }
+
+    async function loadItems() {
+      if (!supabase) return;
+      try {
+        const { data, error } = await supabase
+          .from("items")
+          .select("*")
+          .order("id", { ascending: true });
+        if (!error && Array.isArray(data) && data.length) {
+          items = data.map(normalizeItem);
+        }
+      } catch {
+        showToast("Showing cached catalog");
+      }
+    }
+
+    async function loadProfile() {
+      if (!supabase || !currentUser) {
+        currentProfile = null;
+        return;
+      }
+      try {
+        const { data } = await supabase
+          .from("profiles")
+          .select("full_name, phone, address")
+          .eq("id", currentUser.id)
+          .maybeSingle();
+
+        currentProfile = data || {
+          full_name: sanitizeText(currentUser.user_metadata?.full_name, 100),
+          phone: sanitizeText(currentUser.user_metadata?.phone, 20),
+          address: sanitizeText(currentUser.user_metadata?.address, 300)
+        };
+      } catch {
+        currentProfile = null;
+      }
+    }
+
+    async function mergeGuestDataOnLogin() {
+      if (!supabase || !currentUser) return;
+      try {
+        const guestWish = getGuestWishlist();
+        if (guestWish.size > 0) {
+          const rows = Array.from(guestWish).map((item_id) => ({ user_id: currentUser.id, item_id }));
+          const { error } = await supabase
+            .from("wishlist_items")
+            .upsert(rows, { onConflict: "user_id,item_id", ignoreDuplicates: true });
+          if (!error) removeKey(GUEST_KEYS.wishlist);
+        }
+
+        const guestCartEntries = readJSON(GUEST_KEYS.cart, []);
+        if (Array.isArray(guestCartEntries) && guestCartEntries.length > 0) {
+          const { data: existingCart } = await supabase
+            .from("cart_items")
+            .select("item_id, quantity")
+            .eq("user_id", currentUser.id);
+
+          const existingMap = new Map((existingCart || []).map((r) => [Number(r.item_id), Number(r.quantity)]));
+          const mergedRows = [];
+          for (const [rawId, rawQty] of guestCartEntries) {
+            const itemId = Number(rawId);
+            const item = items.find((i) => i.id === itemId);
+            if (!item || item.qty <= 0) continue;
+            const nextQty = Math.min(item.qty, (existingMap.get(itemId) || 0) + Number(rawQty || 1));
+            mergedRows.push({ user_id: currentUser.id, item_id: itemId, quantity: nextQty });
+          }
+
+          if (mergedRows.length > 0) {
+            const { error } = await supabase
+              .from("cart_items")
+              .upsert(mergedRows, { onConflict: "user_id,item_id" });
+            if (!error) removeKey(GUEST_KEYS.cart);
+          }
+        }
+      } catch {
+        // Keep local data if merge fails
+      }
+    }
+
+    async function loadWishlistFromDB() {
+      if (!supabase || !currentUser) {
+        wishlistIds = getGuestWishlist();
+        return;
+      }
+      try {
+        const { data, error } = await supabase
+          .from("wishlist_items")
+          .select("item_id")
+          .eq("user_id", currentUser.id);
+        wishlistIds = error ? getGuestWishlist() : new Set((data || []).map((r) => Number(r.item_id)));
+      } catch {
+        wishlistIds = getGuestWishlist();
+      }
+    }
+
+    async function loadCartFromDB() {
+      if (!supabase || !currentUser) {
+        cart.clear();
+        loadGuestCartIntoMap();
+        return;
+      }
+      try {
+        const { data, error } = await supabase
+          .from("cart_items")
+          .select("item_id, quantity")
+          .eq("user_id", currentUser.id);
+        if (error) return;
+        cart.clear();
+        (data || []).forEach((row) => {
+          const item = items.find((i) => i.id === Number(row.item_id));
+          if (item && item.qty > 0) {
+            cart.set(item.id, { item, qty: Math.min(item.qty, Number(row.quantity)) });
+          }
+        });
+        saveGuestCart();
+      } catch {
+        // Keep existing cart
+      }
+    }
+
+    async function syncCartRowToDB(itemId, qty) {
+      saveGuestCart();
+      if (!supabase || !currentUser) return;
+      try {
+        if (qty <= 0) {
+          await supabase.from("cart_items").delete().eq("user_id", currentUser.id).eq("item_id", itemId);
+        } else {
+          await supabase.from("cart_items").upsert(
+            { user_id: currentUser.id, item_id: itemId, quantity: qty },
+            { onConflict: "user_id,item_id" }
+          );
+        }
+      } catch {
+        showToast("Cart saved locally");
+      }
+    }
+
+    async function clearCartInDB() {
+      removeKey(GUEST_KEYS.cart);
+      if (!supabase || !currentUser) return;
+      try {
+        await supabase.from("cart_items").delete().eq("user_id", currentUser.id);
+      } catch {
+        showToast("Cart cleared locally");
+      }
+    }
+
+    function updateAuthUI() {
+      if (currentUser) {
+        const label = sanitizeText(currentProfile?.full_name || currentUser.email, 80);
+        authUserLabel.textContent = `Hi, ${label}`;
+        authUserLabel.hidden = false;
+        openLoginBtn.hidden = true;
+        openRegisterBtn.hidden = true;
+        logoutBtn.hidden = false;
+      } else {
+        authUserLabel.textContent = "";
+        authUserLabel.hidden = true;
+        openLoginBtn.hidden = false;
+        openRegisterBtn.hidden = false;
+        logoutBtn.hidden = true;
+      }
+      renderItems();
+      renderWishlist();
+      updateCartUI();
+    }
+
+    function openLoginModal() {
+      registerModal.classList.remove("open");
+      loginError.textContent = "";
+      loginModal.classList.add("open");
+      loginEmail.focus();
+    }
+
+    function closeLoginModal() {
+      loginModal.classList.remove("open");
+      loginError.textContent = "";
+    }
+
+    function openRegisterModal() {
+      loginModal.classList.remove("open");
+      registerError.textContent = "";
+      registerModal.classList.add("open");
+      regName.focus();
+    }
+
+    function closeRegisterModal() {
+      registerModal.classList.remove("open");
+      registerError.textContent = "";
+    }
+
+    function renderChips() {
+      chipsEl.textContent = "";
+      const frag = document.createDocumentFragment();
+      for (const term of PRESET_TERMS) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `chip ${term === activeTerm ? "active" : ""}`;
+        btn.dataset.term = term;
+        btn.textContent = term;
+        frag.appendChild(btn);
+      }
+      chipsEl.appendChild(frag);
+    }
+
+    function renderItems() {
+      const q = searchInput.value.trim().toLowerCase();
+      clearBtn.classList.toggle("visible", q.length > 0);
+
+      const filtered = items.filter((item) => {
+        const matchesChip =
+          activeTerm === "All" ||
+          (activeTerm === "Wishlist" && wishlistIds.has(item.id)) ||
+          item.category.toLowerCase().includes(activeTerm.toLowerCase()) ||
+          item.name.toLowerCase().includes(activeTerm.toLowerCase());
+
+        const matchesQuery =
+          !q ||
+          item.name.toLowerCase().includes(q) ||
+          item.category.toLowerCase().includes(q) ||
+          item.statusLabel.toLowerCase().includes(q);
+
+        return matchesChip && matchesQuery;
+      });
+
+      gridEl.textContent = "";
+      if (!filtered.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent = activeTerm === "Wishlist"
+          ? "No items in your wishlist yet. Click ♡ on any item to save it."
+          : "No matching items found.";
+        gridEl.appendChild(empty);
+      } else {
+        const frag = document.createDocumentFragment();
+        for (const item of filtered) {
+          const isWished = wishlistIds.has(item.id);
+          const card = document.createElement("article");
+          card.className = "card";
+          card.tabIndex = 0;
+          card.dataset.id = String(item.id);
+          card.setAttribute("role", "button");
+          card.setAttribute("aria-label", `Open ${item.name}`);
+
+          const imgWrap = document.createElement("div");
+          imgWrap.className = "card-img-wrap";
+
+          const img = document.createElement("img");
+          img.src = item.image;
+          img.alt = item.name;
+          img.loading = "lazy";
+          img.width = 400;
+          img.height = 300;
+
+          const wishBtn = document.createElement("button");
+          wishBtn.type = "button";
+          wishBtn.className = `wish-btn ${isWished ? "active" : ""}`;
+          wishBtn.dataset.wishId = String(item.id);
+          wishBtn.setAttribute("aria-pressed", String(isWished));
+          wishBtn.setAttribute("aria-label", isWished ? `Remove ${item.name} from wishlist` : `Add ${item.name} to wishlist`);
+          wishBtn.textContent = isWished ? "♥" : "♡";
+
+          imgWrap.append(img, wishBtn);
+
+          const body = document.createElement("div");
+          body.className = "card-body";
+
+          const top = document.createElement("div");
+          top.className = "card-top";
+
+          const title = document.createElement("h3");
+          title.className = "card-title";
+          title.textContent = item.name;
+
+          const badge = document.createElement("span");
+          badge.className = `badge ${item.status}`;
+          badge.textContent = item.statusLabel;
+
+          top.append(title, badge);
+
+          const meta = document.createElement("div");
+          meta.className = "card-meta";
+
+          const price = document.createElement("span");
+          price.className = "price";
+          price.textContent = item.price;
+
+          const qty = document.createElement("span");
+          qty.className = "qty";
+          qty.textContent = `Qty: ${item.qty}`;
+
+          meta.append(price, qty);
+          body.append(top, meta);
+          card.append(imgWrap, body);
+          frag.appendChild(card);
+        }
+        gridEl.appendChild(frag);
+      }
+
+      const phone = normalizeWaNumber(waTargetNumber.value);
+      const inquiryText = q
+        ? `Hello, I want to inquire about "${searchInput.value.trim()}".`
+        : activeTerm !== "All"
+          ? `Hello, I want to inquire about ${activeTerm} items.`
+          : "Hello, I would like to inquire about your items.";
+      waBtn.href = `https://wa.me/${phone}?text=${encodeURIComponent(inquiryText)}`;
+    }
+
+    function renderWishlist() {
+      const savedItems = items.filter((item) => wishlistIds.has(item.id));
+      topbarWishCountEl.textContent = String(savedItems.length);
+      wishlistSummaryEl.textContent = `${savedItems.length} saved ${savedItems.length === 1 ? "item" : "items"}`;
+
+      wishlistGridEl.textContent = "";
+      if (!savedItems.length) {
+        const empty = document.createElement("div");
+        empty.className = "cart-empty";
+        empty.style.gridColumn = "1 / -1";
+        empty.textContent = "Your wishlist is empty. Click ♡ on any item card to save it.";
+        wishlistGridEl.appendChild(empty);
+        return;
+      }
+
+      const frag = document.createDocumentFragment();
+      for (const item of savedItems) {
+        const card = document.createElement("div");
+        card.className = "wish-card";
+        card.dataset.id = String(item.id);
+
+        const img = document.createElement("img");
+        img.src = item.image;
+        img.alt = item.name;
+        img.loading = "lazy";
+        img.width = 68;
+        img.height = 68;
+
+        const info = document.createElement("div");
+        info.className = "wish-card-info";
+
+        const title = document.createElement("div");
+        title.className = "wish-card-title";
+        title.textContent = item.name;
+
+        const meta = document.createElement("div");
+        meta.className = "wish-card-meta";
+        meta.textContent = `${item.price} · ${item.statusLabel}`;
+
+        const actions = document.createElement("div");
+        actions.className = "wish-card-actions";
+
+        const addBtn = document.createElement("button");
+        addBtn.type = "button";
+        addBtn.className = "mini-btn dark wish-add-cart";
+        addBtn.disabled = item.qty <= 0;
+        addBtn.textContent = "Add to Cart";
+
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "mini-btn wish-remove";
+        removeBtn.textContent = "Remove";
+
+        actions.append(addBtn, removeBtn);
+        info.append(title, meta, actions);
+        card.append(img, info);
+        frag.appendChild(card);
+      }
+      wishlistGridEl.appendChild(frag);
+    }
+
+    function syncModalWishButton() {
+      if (!selectedItem) return;
+      const isSaved = wishlistIds.has(selectedItem.id);
+      modalWishBtn.classList.toggle("active", isSaved);
+      modalWishBtn.textContent = isSaved ? "♥ Wishlisted" : "♡ Wishlist";
+    }
+
+    async function toggleWishlist(itemId) {
+      const item = items.find((i) => i.id === Number(itemId));
+      if (!item) return;
+
+      const currentlySaved = wishlistIds.has(item.id);
+
+      if (!supabase || !currentUser) {
+        const guestSet = getGuestWishlist();
+        if (currentlySaved) guestSet.delete(item.id);
+        else guestSet.add(item.id);
+        saveGuestWishlist(guestSet);
+        wishlistIds = guestSet;
+        renderItems();
+        renderWishlist();
+        syncModalWishButton();
+        showToast(currentlySaved ? `Removed "${item.name}" from wishlist` : `Saved "${item.name}" to wishlist`);
+        return;
+      }
+
+      try {
+        if (currentlySaved) {
+          const { error } = await supabase.from("wishlist_items").delete().eq("user_id", currentUser.id).eq("item_id", item.id);
+          if (error) {
+            showToast(error.message || "Could not remove from wishlist");
+            return;
+          }
+          wishlistIds.delete(item.id);
+          showToast(`Removed "${item.name}" from wishlist`);
+        } else {
+          const { error } = await supabase.from("wishlist_items").insert({ user_id: currentUser.id, item_id: item.id });
+          if (error) {
+            showToast(error.message || "Could not save to wishlist");
+            return;
+          }
+          wishlistIds.add(item.id);
+          showToast(`Saved "${item.name}" to wishlist`);
+        }
+      } catch {
+        showToast("Wishlist sync error");
+      }
+
+      renderItems();
+      renderWishlist();
+      syncModalWishButton();
+    }
+
+    function syncQtyControls() {
+      if (!selectedItem) return;
+      const maxQty = selectedItem.qty;
+      qtyValue.textContent = String(selectedQty);
+      qtyMinus.disabled = maxQty <= 0 || selectedQty <= 1;
+      qtyPlus.disabled = maxQty <= 0 || selectedQty >= maxQty;
+      addToCartBtn.disabled = maxQty <= 0;
+      addToCartBtn.textContent = maxQty <= 0
+        ? "Out of Stock"
+        : `Add to Cart · ₹${selectedItem.priceNum * selectedQty}`;
+      syncModalWishButton();
+    }
+
+    function openItemModal(item) {
+      selectedItem = item;
+      selectedQty = item.qty > 0 ? 1 : 0;
+      modalImg.src = item.image;
+      modalImg.alt = item.name;
+      modalTitle.textContent = item.name;
+      modalCategory.textContent = item.category;
+      modalPrice.textContent = item.price;
+      modalStock.textContent = `Available: ${item.qty}`;
+      modalBadge.className = `badge ${item.status}`;
+      modalBadge.textContent = item.statusLabel;
+      syncQtyControls();
+      itemModal.classList.add("open");
+    }
+
+    function closeItemModal() {
+      itemModal.classList.remove("open");
+      selectedItem = null;
+    }
+
+    async function addItemToCart(item, qtyToAdd) {
+      if (!item || item.qty <= 0 || qtyToAdd < 1) return;
+      const existing = cart.get(item.id);
+      const nextQty = Math.min(item.qty, (existing ? existing.qty : 0) + qtyToAdd);
+      cart.set(item.id, { item, qty: nextQty });
+      updateCartUI();
+      await syncCartRowToDB(item.id, nextQty);
+      showToast(`Added ${item.name} to cart`);
+    }
+
+    function saveCheckoutDraft() {
+      const draftItems = Array.from(cart.values()).map(({ item, qty }) => ({
+        id: item.id,
+        name: item.name,
+        priceNum: item.priceNum,
+        qty,
+        image: item.image
+      }));
+      const totalAmount = draftItems.reduce((sum, row) => sum + row.priceNum * row.qty, 0);
+
+      writeJSON(GUEST_KEYS.checkoutDraft, {
+        items: draftItems,
+        totalAmount,
+        waTargetNumber: normalizeWaNumber(waTargetNumber.value),
+        user: currentUser
+          ? {
+              id: currentUser.id,
+              email: sanitizeText(currentUser.email, 120),
+              full_name: sanitizeText(currentProfile?.full_name || currentUser.user_metadata?.full_name, 100),
+              phone: sanitizeText(currentProfile?.phone || currentUser.user_metadata?.phone, 20),
+              address: sanitizeText(currentProfile?.address || currentUser.user_metadata?.address, 300)
+            }
+          : null,
+        updatedAt: Date.now()
+      });
+    }
+
+    function updateCartUI() {
+      let totalItems = 0;
+      let totalAmount = 0;
+      cart.forEach(({ item, qty }) => {
+        totalItems += qty;
+        totalAmount += item.priceNum * qty;
+      });
+
+      cartCountBadge.textContent = String(totalItems);
+      cartSummaryPill.textContent = `${totalItems} ${totalItems === 1 ? "item" : "items"} · ₹${totalAmount}`;
+      goCartBar.classList.toggle("visible", totalItems > 0);
+      proceedCheckoutBtn.setAttribute("aria-disabled", String(totalItems === 0));
+
+      cartItemsList.textContent = "";
+      if (cart.size === 0) {
+        const empty = document.createElement("div");
+        empty.className = "cart-empty";
+        empty.textContent = "Your cart is empty. Click any item above to add it.";
+        cartItemsList.appendChild(empty);
+        return;
+      }
+
+      const frag = document.createDocumentFragment();
+      for (const { item, qty } of cart.values()) {
+        const row = document.createElement("div");
+        row.className = "cart-item";
+        row.dataset.id = String(item.id);
+
+        const left = document.createElement("div");
+        left.className = "cart-item-left";
+
+        const img = document.createElement("img");
+        img.className = "cart-item-img";
+        img.src = item.image;
+        img.alt = item.name;
+        img.width = 58;
+        img.height = 58;
+
+        const info = document.createElement("div");
+        const name = document.createElement("div");
+        name.className = "cart-item-name";
+        name.textContent = item.name;
+        const meta = document.createElement("div");
+        meta.className = "cart-item-meta";
+        meta.textContent = `${item.price} each`;
+        info.append(name, meta);
+        left.append(img, info);
+
+        const right = document.createElement("div");
+        right.className = "cart-item-right";
+
+        const qtyCtrl = document.createElement("div");
+        qtyCtrl.className = "qty-control";
+
+        const minusBtn = document.createElement("button");
+        minusBtn.type = "button";
+        minusBtn.className = "qty-btn cart-minus";
+        minusBtn.setAttribute("aria-label", `Decrease ${item.name} quantity`);
+        minusBtn.textContent = "−";
+
+        const qtyVal = document.createElement("span");
+        qtyVal.className = "qty-value";
+        qtyVal.textContent = String(qty);
+
+        const plusBtn = document.createElement("button");
+        plusBtn.type = "button";
+        plusBtn.className = "qty-btn cart-plus";
+        plusBtn.setAttribute("aria-label", `Increase ${item.name} quantity`);
+        plusBtn.disabled = qty >= item.qty;
+        plusBtn.textContent = "+";
+
+        qtyCtrl.append(minusBtn, qtyVal, plusBtn);
+
+        const subtotal = document.createElement("span");
+        subtotal.className = "cart-subtotal";
+        subtotal.textContent = `₹${item.priceNum * qty}`;
+
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "remove-btn";
+        removeBtn.textContent = "Remove";
+
+        right.append(qtyCtrl, subtotal, removeBtn);
+        row.append(left, right);
+        frag.appendChild(row);
+      }
+      cartItemsList.appendChild(frag);
+    }
+
+    openLoginBtn.addEventListener("click", openLoginModal);
+    openRegisterBtn.addEventListener("click", openRegisterModal);
+    switchToRegisterBtn.addEventListener("click", openRegisterModal);
+    switchToLoginBtn.addEventListener("click", openLoginModal);
+    loginClose.addEventListener("click", closeLoginModal);
+    registerClose.addEventListener("click", closeRegisterModal);
+    loginModal.addEventListener("click", (e) => { if (e.target === loginModal) closeLoginModal(); });
+    registerModal.addEventListener("click", (e) => { if (e.target === registerModal) closeRegisterModal(); });
+
+    logoutBtn.addEventListener("click", async () => {
+      saveGuestCart();
+      if (!supabase) return;
+      try {
+        await supabase.auth.signOut();
+        showToast("Signed out — cart kept");
+      } catch {
+        showToast("Could not sign out");
+      }
+    });
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      loginError.textContent = "";
+      if (!supabase) {
+        loginError.textContent = "Supabase is not configured.";
+        return;
+      }
+      const email = loginEmail.value.trim().toLowerCase();
+      const password = loginPassword.value;
+      if (!email || !password) {
+        loginError.textContent = "Please enter your email and password.";
+        return;
+      }
+      try {
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) {
+          loginError.textContent = error.message;
+          return;
+        }
+        loginForm.reset();
+        closeLoginModal();
+        showToast("Signed in");
+      } catch {
+        loginError.textContent = "Network error while signing in.";
+      }
+    });
+
+    registerForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      registerError.textContent = "";
+      if (!supabase) {
+        registerError.textContent = "Supabase is not configured.";
+        return;
+      }
+      const full_name = sanitizeText(regName.value, 100);
+      const email = regEmail.value.trim().toLowerCase();
+      const phone = sanitizeText(regPhone.value, 20);
+      const address = sanitizeText(regAddress.value, 300);
+      const password = regPassword.value;
+
+      if (!full_name) { registerError.textContent = "Please enter your full name."; return; }
+      if (!email || !email.includes("@")) { registerError.textContent = "Please enter a valid email address."; return; }
+      if (password.length < 6) { registerError.textContent = "Password must be at least 6 characters."; return; }
+
+      try {
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: { data: { full_name, phone, address } }
+        });
+        if (error) { registerError.textContent = error.message; return; }
+        registerForm.reset();
+        closeRegisterModal();
+        showToast(data.session ? `Account created for ${full_name}` : "Check your email to confirm your account");
+      } catch {
+        registerError.textContent = "Network error while creating account.";
+      }
+    });
+
+    gridEl.addEventListener("click", (e) => {
+      const wishBtn = e.target.closest("[data-wish-id]");
+      if (wishBtn) { e.stopPropagation(); toggleWishlist(Number(wishBtn.dataset.wishId)); return; }
+      const card = e.target.closest(".card");
+      if (!card) return;
+      const item = items.find((i) => i.id === Number(card.dataset.id));
+      if (item) openItemModal(item);
+    });
+
+    gridEl.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      if (e.target.closest("[data-wish-id]")) return;
+      const card = e.target.closest(".card");
+      if (!card) return;
+      e.preventDefault();
+      const item = items.find((i) => i.id === Number(card.dataset.id));
+      if (item) openItemModal(item);
+    });
+
+    wishlistGridEl.addEventListener("click", (e) => {
+      const card = e.target.closest(".wish-card");
+      if (!card) return;
+      const id = Number(card.dataset.id);
+      const item = items.find((i) => i.id === id);
+      if (!item) return;
+      if (e.target.closest(".wish-add-cart")) addItemToCart(item, 1);
+      else if (e.target.closest(".wish-remove")) toggleWishlist(id);
+    });
+
+    modalWishBtn.addEventListener("click", () => { if (selectedItem) toggleWishlist(selectedItem.id); });
+    qtyMinus.addEventListener("click", () => { if (selectedItem && selectedQty > 1) { selectedQty -= 1; syncQtyControls(); } });
+    qtyPlus.addEventListener("click", () => { if (selectedItem && selectedQty < selectedItem.qty) { selectedQty += 1; syncQtyControls(); } });
+    addToCartBtn.addEventListener("click", async () => {
+      if (!selectedItem || selectedItem.qty <= 0 || selectedQty < 1) return;
+      await addItemToCart(selectedItem, selectedQty);
+      closeItemModal();
+    });
+
+    cartItemsList.addEventListener("click", async (e) => {
+      const row = e.target.closest(".cart-item");
+      if (!row) return;
+      const id = Number(row.dataset.id);
+      const entry = cart.get(id);
+      if (!entry) return;
+
+      let nextQty = entry.qty;
+      if (e.target.closest(".cart-minus")) nextQty = entry.qty <= 1 ? 0 : entry.qty - 1;
+      else if (e.target.closest(".cart-plus")) nextQty = entry.qty < entry.item.qty ? entry.qty + 1 : entry.qty;
+      else if (e.target.closest(".remove-btn")) nextQty = 0;
+
+      if (nextQty <= 0) cart.delete(id);
+      else entry.qty = nextQty;
+
+      updateCartUI();
+      await syncCartRowToDB(id, nextQty);
+    });
+
+    clearCartBtn.addEventListener("click", async () => { cart.clear(); updateCartUI(); await clearCartInDB(); });
+    proceedCheckoutBtn.addEventListener("click", (e) => { if (cart.size === 0) { e.preventDefault(); return; } saveCheckoutDraft(); });
+    waTargetNumber.addEventListener("input", renderItems);
+    modalClose.addEventListener("click", closeItemModal);
+    itemModal.addEventListener("click", (e) => { if (e.target === itemModal) closeItemModal(); });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      if (loginModal.classList.contains("open")) closeLoginModal();
+      else if (registerModal.classList.contains("open")) closeRegisterModal();
+      else if (itemModal.classList.contains("open")) closeItemModal();
+    });
+
+    chipsEl.addEventListener("click", (e) => {
+      const btn = e.target.closest(".chip");
+      if (!btn) return;
+      activeTerm = btn.dataset.term;
+      renderChips();
+      renderItems();
+    });
+
+    document.querySelectorAll("[data-quick-term]").forEach((link) => {
+      link.addEventListener("click", () => { activeTerm = link.dataset.quickTerm; renderChips(); renderItems(); });
+    });
+
+    searchInput.addEventListener("input", renderItems);
+    clearBtn.addEventListener("click", () => { searchInput.value = ""; renderItems(); searchInput.focus(); });
+
+    async function refreshUserData(shouldMergeGuest = false) {
+      if (currentUser && shouldMergeGuest) await mergeGuestDataOnLogin();
+      await loadProfile();
+      await loadWishlistFromDB();
+      await loadCartFromDB();
+      updateAuthUI();
+    }
+
+    renderChips();
+    loadGuestCartIntoMap();
+    wishlistIds = getGuestWishlist();
+    updateAuthUI();
+    await loadItems();
+
+    if (supabase) {
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        currentUser = session?.user ?? null;
+        await refreshUserData(false);
+
+        supabase.auth.onAuthStateChange(async (event, session) => {
+          currentUser = session?.user ?? null;
+          await refreshUserData(event === "SIGNED_IN");
+        });
+      } catch {
+        showToast("Offline mode — using local storage");
+      }
+    }
+  </script>
+</body>
+</html>

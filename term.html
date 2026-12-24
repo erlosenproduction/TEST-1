@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Terms of Service — Local Shop</title>
+  <meta name="description" content="Demo terms of service for Local Shop storefront browsing, carts, and WhatsApp orders." />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'self';"
+  />
+  <style>
+    :root {
+      --bg: #f7f7f5;
+      --surface: #ffffff;
+      --text: #16181d;
+      --muted: #4b5563;
+      --border: #d8dce3;
+      --accent: #111827;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 28px 16px 56px;
+    }
+    .wrap { max-width: 780px; margin: 0 auto; display: grid; gap: 20px; }
+    .nav-row { display: flex; gap: 16px; flex-wrap: wrap; }
+    .nav-row a { color: var(--accent); text-decoration: none; font-weight: 700; font-size: 0.95rem; }
+    .nav-row a:hover, .nav-row a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      display: grid;
+      gap: 14px;
+    }
+    h1 { font-size: 1.5rem; letter-spacing: -0.02em; }
+    h2 { font-size: 1.05rem; margin-top: 6px; }
+    p, li { color: var(--muted); font-size: 0.95rem; }
+    ul { padding-left: 20px; display: grid; gap: 6px; }
+    footer {
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    footer a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    footer a:hover, footer a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="nav-row" aria-label="Page navigation">
+      <a href="index.html">&larr; Storefront</a>
+      <a href="checkout.html">Checkout</a>
+      <a href="help.html">Help</a>
+      <a href="privacy.html">Privacy Policy</a>
+    </nav>
+
+    <main class="card">
+      <div>
+        <h1>Terms of Service (Demo)</h1>
+        <p>Effective date: December 25, 2026 &middot; Local Shop</p>
+      </div>
+
+      <p>
+        These demo terms govern use of the Local Shop storefront and WhatsApp order handoff. Review and adapt them
+        with counsel before live commercial use.
+      </p>
+
+      <h2>1. Pricing &amp; Stock</h2>
+      <p>
+        Prices are shown in INR (₹). Stock counts and availability labels (Available, Low Stock, Out of Stock) are
+        subject to change until the shop confirms your order.
+      </p>
+
+      <h2>2. Orders via WhatsApp</h2>
+      <ul>
+        <li>Clicking <strong>Order on WhatsApp</strong> prepares an order summary and opens WhatsApp; it does not process online card or UPI settlement on this site.</li>
+        <li>You are responsible for providing an accurate name, phone number, and delivery address.</li>
+        <li>Delivery fees, pickup windows, and payment acceptance are confirmed directly with the shop.</li>
+      </ul>
+
+      <h2>3. Accounts &amp; Acceptable Use</h2>
+      <p>
+        Do not attempt to interfere with authentication, database policies, or storefront availability. Guest carts may
+        merge into your account upon sign-in.
+      </p>
+    </main>
+
+    <footer>
+      <span>&copy; 2026 Local Shop</span>
+      <div class="nav-row">
+        <a href="index.html">Home</a>
+        <a href="help.html">Help</a>
+        <a href="privacy.html">Privacy Policy</a>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>
+
+

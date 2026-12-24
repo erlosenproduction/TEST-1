@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Help — Local Shop</title>
+  <meta name="description" content="Get help with Local Shop browsing, wishlists, accounts, and WhatsApp checkout." />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'self';"
+  />
+  <style>
+    :root {
+      --bg: #f7f7f5;
+      --surface: #ffffff;
+      --text: #16181d;
+      --muted: #4b5563;
+      --border: #d8dce3;
+      --accent: #111827;
+      --wa: #16a34a;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 28px 16px 56px;
+    }
+    .wrap { max-width: 780px; margin: 0 auto; display: grid; gap: 20px; }
+    .nav-row { display: flex; gap: 16px; flex-wrap: wrap; }
+    .nav-row a { color: var(--accent); text-decoration: none; font-weight: 700; font-size: 0.95rem; }
+    .nav-row a:hover, .nav-row a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      display: grid;
+      gap: 14px;
+    }
+    h1 { font-size: 1.5rem; letter-spacing: -0.02em; }
+    details {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: #fafafa;
+    }
+    summary { font-weight: 700; cursor: pointer; }
+    details p { margin-top: 8px; color: var(--muted); font-size: 0.94rem; }
+    .wa-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 18px;
+      border-radius: 12px;
+      background: var(--wa);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      width: fit-content;
+    }
+    .wa-link:hover, .wa-link:focus-visible { background: #15803d; }
+    footer {
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    footer a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    footer a:hover, footer a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="nav-row" aria-label="Page navigation">
+      <a href="index.html">&larr; Storefront</a>
+      <a href="checkout.html">Checkout</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms</a>
+    </nav>
+
+    <main class="card">
+      <div>
+        <h1>Help &amp; FAQ</h1>
+        <p style="color: var(--muted);">Quick answers for shopping, wishlists, accounts, and WhatsApp checkout.</p>
+      </div>
+
+      <details open>
+        <summary>How do I place an order?</summary>
+        <p>
+          Add items to your cart on the storefront, click <strong>Proceed to Checkout</strong>, confirm your delivery
+          details on <code>checkout.html</code>, and select <strong>Order on WhatsApp</strong> to send the order to
+          <code>917846824474</code>.
+        </p>
+      </details>
+
+      <details>
+        <summary>Do I need an account to save a wishlist or cart?</summary>
+        <p>
+          No. Guests can use local browser storage first; signing in merges your guest wishlist and cart into your
+          account.
+        </p>
+      </details>
+
+      <details>
+        <summary>Why did WhatsApp not open automatically?</summary>
+        <p>
+          Check that pop-ups are allowed for this site, or verify that WhatsApp is installed/accessible on your device.
+          Your last order reference is saved locally in your browser.
+        </p>
+      </details>
+
+      <a class="wa-link" href="https://wa.me/917846824474" target="_blank" rel="noopener noreferrer">
+        Chat on WhatsApp (917846824474)
+      </a>
+    </main>
+
+    <footer>
+      <span>&copy; 2026 Local Shop</span>
+      <div class="nav-row">
+        <a href="index.html">Home</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms</a>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>
